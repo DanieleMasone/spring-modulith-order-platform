@@ -248,7 +248,8 @@
         <ul>
           <li>Named <code>api</code> interfaces are the only synchronous cross-module surface.</li>
           <li>Domain events handle meaningful post-commit collaboration without a message broker.</li>
-          <li>Domain packages remain independent of Spring, JPA, generated API types and infrastructure.</li>
+          <li>Domain packages stay independent of Spring (including Spring Data), Jakarta Persistence, Hibernate, generated OpenAPI types, and application and infrastructure packages.</li>
+          <li>Application packages cannot depend on infrastructure. Infrastructure adapters can implement application-owned outbound ports.</li>
           <li>Application services orchestrate use cases through outbound ports where persistence is a real technical boundary.</li>
           <li>JPA entities, Spring Data repositories and persistence adapters remain private to <code>infrastructure</code>.</li>
         </ul>
@@ -268,12 +269,13 @@
           <li><strong>Application service tests</strong> verify use-case orchestration, conflicts and module API collaboration.</li>
           <li><strong>Integration tests</strong> use Testcontainers with PostgreSQL for REST behavior, Flyway migrations, persistence and event consumers.</li>
           <li><strong>Recovery tests</strong> inject PostgreSQL failures, restart independent application contexts against the same database and verify replay, concurrent duplicates and publication rollback.</li>
-          <li><strong>Architecture tests</strong> run <code>ApplicationModules.verify()</code> and ArchUnit rules for module and package boundaries.</li>
+          <li><strong>Architecture tests</strong> use Spring Modulith's <code>ApplicationModules.verify()</code> for inter-module dependencies, cycles and named interface access. Enterprise Architecture Rules checks internal package boundaries through ArchUnit against compiled production classes, including generated OpenAPI types.</li>
           <li><strong>JaCoCo</strong> generates coverage for non-generated production code.</li>
           <li><strong>Javadoc and OpenAPI</strong> are generated and checked before Pages assembly.</li>
           <li><strong>Artifact checks</strong> fail the build when a required Pages entry point or shared site asset is missing.</li>
         </ul>
         <p>H2 is intentionally excluded. Using PostgreSQL in local development and integration tests keeps migration and persistence behavior aligned.</p>
+        <p>Enterprise Architecture Rules 1.0.0 is a Maven test dependency. The internal checks require application and infrastructure classes in all five modules and domain classes in customers, orders, payments and notifications. Pricing has no domain package today, and wildcard checks cover any domain package added later. Maintainers review upgrades manually and check ArchUnit compatibility and the runtime dependency graph. <a href="https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules/1.0.0">Maven Central</a> · <a href="https://github.com/DanieleMasone/enterprise-architecture-rules/releases/tag/v1.0.0">Versioned release</a></p>
         <h3>Code scanning</h3>
         <p>CodeQL runs separately on pushes to <code>main</code>, pull requests targeting <code>main</code> and manual runs from the Actions tab. The workflow uses Advanced Setup; leave Default Setup disabled in the repository's code scanning settings.</p>
         <p>Manual build mode runs <code>./mvnw -B -ntp -DskipTests compile</code> so analysis includes the OpenAPI-generated interfaces and DTOs. It does not rerun tests, scan the container image or update dependencies.</p>
