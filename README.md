@@ -33,7 +33,7 @@ module
 `-- infrastructure
 ```
 
-The `api` package is the public module surface. Spring Modulith `@NamedInterface("api")` annotations make those surfaces explicit, and module-level `@ApplicationModule(allowedDependencies = ...)` declarations keep dependencies intentional. `ApplicationModules.of(OrderPlatformApplication.class).verify()` is part of the test suite, so illegal cross-module dependencies fail the build.
+The `api` package is the public module surface. Spring Modulith `@NamedInterface("api")` annotations make those surfaces explicit, and module-level `@ApplicationModule(allowedDependencies = ...)` declarations keep dependencies intentional. `ApplicationModules.verify()` enforces inter-module dependencies, cycle freedom and named interface access. The Modulith discovery excludes generated OpenAPI packages.
 
 The project follows a pragmatic ports-and-adapters style inside each Spring Modulith module: domain logic remains framework-independent, application services orchestrate use cases, and infrastructure adapters contain persistence and technical integrations. Outbound ports are introduced only where they keep Spring Data and JPA entities out of application services; the package layout remains `api`, `application`, `domain` and `infrastructure` instead of adding cosmetic `ports` or `adapters` folders.
 
@@ -107,10 +107,14 @@ The build includes:
 * Application tests for use case orchestration, duplicate-customer conflicts and module API behavior.
 * Spring Boot integration tests with Testcontainers and PostgreSQL for REST happy paths, validation failures, not-found failures, business-rule failures, persistence and event consumption.
 * PostgreSQL fault-injection tests for durable publications, rollback, restart recovery and duplicate event safety.
-* Spring Modulith architecture verification through `ApplicationModules.of(OrderPlatformApplication.class).verify()`.
+* Spring Modulith verification of module boundaries and Enterprise Architecture Rules checks of internal package boundaries.
 * Maven artifact checks for JaCoCo, Javadoc, OpenAPI documentation and the GitHub Pages artifact.
 
 The project intentionally has no H2 dependency.
+
+Enterprise Architecture Rules 1.0.0 is a Maven test dependency that complements Spring Modulith with policies evaluated by ArchUnit against compiled production classes, including generated OpenAPI types. All five modules require application and infrastructure classes. Customers, orders, payments and notifications also require domain classes. Pricing has no domain package today, and the wildcard covers it if one is added. [Maven Central](https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules/1.0.0) · [Versioned release](https://github.com/DanieleMasone/enterprise-architecture-rules/releases/tag/v1.0.0)
+
+Domain packages cannot depend on Spring (including Spring Data), Jakarta Persistence, Hibernate, generated OpenAPI types or application and infrastructure packages. Application packages cannot depend on infrastructure, so infrastructure adapters implement application-owned outbound ports. Maintainers review upgrades manually and verify that the resolved ArchUnit version remains compatible with both libraries and preserves the application runtime dependency graph.
 
 ## Generated Documentation
 

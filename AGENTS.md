@@ -54,7 +54,9 @@ Keep management web exposure limited to Actuator health with no public component
 * Unit tests cover business rules and value objects.
 * Integration tests use Testcontainers with PostgreSQL.
 * Do not add H2.
-* Architecture tests must fail the build when module boundaries are violated.
+* Architecture tests must fail the build when module boundaries are violated. Spring Modulith owns inter-module dependencies, cycles and named interface access through `ApplicationModules.verify()`. Keep generated OpenAPI packages excluded from Modulith discovery.
+* Use Enterprise Architecture Rules 1.0.0 at Maven test scope for complementary internal policies. ArchUnit checks compiled production classes, including generated OpenAPI types. Require application and infrastructure classes in each business module and domain classes in customers, orders, payments and notifications. Pricing only needs a domain package if its business logic warrants one. Keep the wildcard coverage for future packages.
+* Keep domain classes independent of Spring (including Spring Data), Jakarta Persistence, Hibernate, generated OpenAPI types, and application and infrastructure packages. Keep application classes independent of infrastructure while allowing adapters to implement application-owned ports.
 * Keep tests focused on behavior and architectural risk.
 * Verify durable delivery with PostgreSQL fault injection, independent application contexts on the same database, transaction rollback and duplicate event processing.
 
@@ -79,6 +81,8 @@ Use the dedicated CodeQL Advanced Setup on pushes and pull requests to `main` an
 * Dependency and tooling reviews must be initiated manually by the repository maintainer.
 * Never add Dependabot, Renovate, cron jobs, scheduled dependency checks, update bots, scheduled maintenance workflows or automatic update pull requests.
 * Adopt stable upgrades only when justified, preserve Spring Boot dependency management and validate retained upgrades with the existing quality gates.
+* The test-scoped Enterprise Architecture Rules 1.0.0 dependency intentionally excludes its transitive ArchUnit 1.5.1 so Maven retains Spring Modulith's ArchUnit 1.4.2 at runtime and in tests. Compatibility was verified for this repository's use of the library through focused architecture tests and a full `./mvnw -B -ntp clean verify` with PostgreSQL integration tests.
+* Review Enterprise Architecture Rules upgrades manually. Check ArchUnit compatibility with Spring Modulith and compare the resolved runtime graph before and after the change.
 
 ## Excluded Technologies
 
