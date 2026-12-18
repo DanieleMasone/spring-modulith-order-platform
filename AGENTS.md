@@ -81,6 +81,7 @@ Use the dedicated CodeQL Advanced Setup on pushes and pull requests to `main` an
 * Dependency and tooling reviews must be initiated manually by the repository maintainer.
 * Never add Dependabot, Renovate, cron jobs, scheduled dependency checks, update bots, scheduled maintenance workflows or automatic update pull requests.
 * Adopt stable upgrades only when justified, preserve Spring Boot dependency management and validate retained upgrades with the existing quality gates.
+* The test-scoped Enterprise Architecture Rules 1.0.0 dependency intentionally excludes its transitive ArchUnit 1.5.1 so Maven retains Spring Modulith's ArchUnit 1.4.2 at runtime and in tests. Compatibility was verified for this repository's use of the library through focused architecture tests and a full `./mvnw -B -ntp clean verify` with PostgreSQL integration tests.
 * Review Enterprise Architecture Rules upgrades manually. Check ArchUnit compatibility with Spring Modulith and compare the resolved runtime graph before and after the change.
 
 ## Excluded Technologies
